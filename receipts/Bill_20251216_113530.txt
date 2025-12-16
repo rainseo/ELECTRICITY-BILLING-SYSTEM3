@@ -1,0 +1,36 @@
+============================================================
+                 ELECTRICITY BILL STATEMENT                  
+============================================================
+
+Billing Date   : December 16, 2025  11:35 AM
+Billing Period : Current Cycle
+
+CUSTOMER INFORMATION
+------------------------------------------------------------
+Customer ID    : C0091
+Customer Name  : Areine de los Santos
+Address        : Cagayan de Oro City
+Phone Number   : 0912-345-6789
+
+------------------------------------------------------------
+METER READING DETAILS
+------------------------------------------------------------
+Previous Reading : 2345 kWh
+Current Reading  : 2567 kWh
+Consumption      : 222 kWh
+
+------------------------------------------------------------
+CHARGES SUMMARY
+------------------------------------------------------------
+Fixed Charge     : ₱      50.00
+Energy Charge    : ₱    1887.00
+------------------------------------------------------------
+TOTAL AMOUNT DUE : ₱    1937.00
+============================================================
+
+Payment Status  : UNPAID
+Due Date        : Within 15 days from billing date
+
+------------------------------------------------------------
+Please pay on or before the due date to avoid disconnection.
+Thank you for using our electricity service.

@@ -1,70 +1,111 @@
 package ElectricalBillingSystem2;
-import javax.swing.*;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.io.File;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 
 public class LoginPage extends JFrame {
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JButton loginButton;
+    private JButton togglePasswordButton;
     private JLabel messageLabel;
+    private boolean passwordVisible = false;
+    private ImageIcon eyeOpenIcon;
+    private ImageIcon eyeClosedIcon;
     
     public LoginPage() {
         setTitle("Electrical Billing System - Login");
-        setSize(400, 300);
+        setSize(900, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(null);
+        
+        // Load icons first
+        loadIcons();
+        
+        // Create main panel with background
+        BackgroundPanel mainPanel = new BackgroundPanel();
+        mainPanel.setLayout(null);
+        setContentPane(mainPanel);
         
         // Title Label
         JLabel titleLabel = new JLabel("Admin Login");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setBounds(120, 20, 200, 30);
-        add(titleLabel);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 36));
+        titleLabel.setBounds(330, 150, 300, 50);
+        titleLabel.setForeground(Color.WHITE);
+        mainPanel.add(titleLabel);
         
-        // Username Label and Field
+        // Username Label
         JLabel usernameLabel = new JLabel("Username:");
-        usernameLabel.setBounds(50, 80, 100, 25);
-        add(usernameLabel);
+        usernameLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        usernameLabel.setBounds(250, 250, 120, 30);
+        usernameLabel.setForeground(Color.WHITE);
+        mainPanel.add(usernameLabel);
         
         usernameField = new JTextField();
-        usernameField.setBounds(150, 80, 200, 25);
-        add(usernameField);
+        usernameField.setBounds(380, 250, 250, 30);
+        usernameField.setFont(new Font("Arial", Font.PLAIN, 14));
+        mainPanel.add(usernameField);
         
-        // Password Label and Field
+        // Password Label
         JLabel passwordLabel = new JLabel("Password:");
-        passwordLabel.setBounds(50, 120, 100, 25);
-        add(passwordLabel);
+        passwordLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        passwordLabel.setBounds(250, 310, 120, 30);
+        passwordLabel.setForeground(Color.WHITE);
+        mainPanel.add(passwordLabel);
         
         passwordField = new JPasswordField();
-        passwordField.setBounds(150, 120, 200, 25);
-        add(passwordField);
+        passwordField.setBounds(380, 310, 250, 30);
+        passwordField.setFont(new Font("Arial", Font.PLAIN, 14));
+        mainPanel.add(passwordField);
+        
+        // Toggle Password Visibility Button
+        togglePasswordButton = new JButton();
+        togglePasswordButton.setIcon(eyeClosedIcon);
+        togglePasswordButton.setBounds(635, 310, 30, 30);
+        togglePasswordButton.setFocusPainted(false);
+        togglePasswordButton.setToolTipText("Show/Hide Password");
+        togglePasswordButton.setBorderPainted(false);
+        togglePasswordButton.setContentAreaFilled(false);
+        mainPanel.add(togglePasswordButton);
         
         // Login Button
         loginButton = new JButton("Login");
-        loginButton.setBounds(150, 170, 100, 30);
+        loginButton.setBounds(380, 380, 120, 40);
         loginButton.setBackground(new Color(0, 123, 255));
         loginButton.setForeground(Color.WHITE);
+        loginButton.setFont(new Font("Arial", Font.BOLD, 16));
         loginButton.setFocusPainted(false);
-        add(loginButton);
+        mainPanel.add(loginButton);
         
         // Message Label
         messageLabel = new JLabel("");
-        messageLabel.setBounds(50, 210, 300, 25);
+        messageLabel.setBounds(250, 450, 400, 30);
+        messageLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         messageLabel.setForeground(Color.RED);
         messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        add(messageLabel);
+        mainPanel.add(messageLabel);
         
         // Login Button Action
         loginButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 authenticateUser();
+            }
+        });
+        
+        // Toggle Password Visibility
+        togglePasswordButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                togglePasswordVisibility();
             }
         });
         
@@ -75,6 +116,42 @@ public class LoginPage extends JFrame {
                 authenticateUser();
             }
         });
+    }
+    
+    // Custom JPanel that draws background image
+    class BackgroundPanel extends JPanel {
+        private Image backgroundImage;
+        
+        public BackgroundPanel() {
+            try {
+                File backgroundFile = new File("assets/background image 2.jpg");
+                if (!backgroundFile.exists()) {
+                    backgroundFile = new File("assets\\background image 2.jpg");
+                }
+                
+                if (backgroundFile.exists()) {
+                    backgroundImage = ImageIO.read(backgroundFile);
+                    System.out.println("Background image loaded successfully!");
+                } else {
+                    System.out.println("Background image not found");
+                }
+            } catch (Exception e) {
+                System.out.println("Error loading background: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+        
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (backgroundImage != null) {
+                // Draw the image scaled to panel size
+                g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+            } else {
+                // Fallback color if image not loaded
+                setBackground(new Color(240, 240, 240));
+            }
+        }
     }
     
     private void authenticateUser() {
@@ -104,7 +181,6 @@ public class LoginPage extends JFrame {
                 messageLabel.setForeground(new Color(0, 128, 0));
                 messageLabel.setText("Login Successful!");
                 
-                // Close login window and open dashboard
                 SwingUtilities.invokeLater(() -> {
                     new Dashboard().setVisible(true);
                     dispose();
@@ -124,9 +200,47 @@ public class LoginPage extends JFrame {
         }
     }
     
+    private void togglePasswordVisibility() {
+        if (passwordVisible) {
+            passwordField.setEchoChar('•');
+            togglePasswordButton.setIcon(eyeClosedIcon);
+            passwordVisible = false;
+        } else {
+            passwordField.setEchoChar((char) 0);
+            togglePasswordButton.setIcon(eyeOpenIcon);
+            passwordVisible = true;
+        }
+    }
+
+    private void loadIcons() {
+        try {
+            File eyeOpenFile = new File("assets/eye-show.png");
+            if (eyeOpenFile.exists()) {
+                BufferedImage eyeOpenImg = ImageIO.read(eyeOpenFile);
+                Image scaledOpen = eyeOpenImg.getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+                eyeOpenIcon = new ImageIcon(scaledOpen);
+            }
+            
+            File eyeClosedFile = new File("assets/eye.png");
+            if (eyeClosedFile.exists()) {
+                BufferedImage eyeClosedImg = ImageIO.read(eyeClosedFile);
+                Image scaledClosed = eyeClosedImg.getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+                eyeClosedIcon = new ImageIcon(scaledClosed);
+            }
+            
+            if (eyeOpenIcon == null && eyeClosedIcon != null) {
+                eyeOpenIcon = eyeClosedIcon;
+            }
+            
+        } catch (Exception e) {
+            System.out.println("Could not load icons");
+            e.printStackTrace();
+        }
+    }
+    
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            new LoginPage().setVisible(true);
+            new LoginPage().setVisible(true); //change later
         });
     }
 }
